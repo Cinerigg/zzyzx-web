@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZZYZX</title>
+<meta name="description" content="ZZYZX Kft.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Crect x='5' y='5' width='22' height='3' fill='%2370A0B5'/%3E%3Crect x='5' y='10' width='22' height='4' fill='%23E3BD68'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23CA884D'/%3E%3Crect x='5' y='23' width='22' height='5' fill='%23AC5B43'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; cursor: default; }
+  svg { display: block; }
+  #v1 { width: min(62vmin, 520px); height: auto; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- 1. változat: emblémás logó, a sávokon végigfutó színek -->
+<svg id="v1" class="hidden" viewBox="-5.55 -5.55 61.1 61.1" role="img" aria-label="ZZYZX">
+  <path id="v1-frame" fill="#666666" fill-rule="evenodd" opacity="0" d="M-1 -3.55H51A2.55 2.55 0 0 1 53.55 -1V51A2.55 2.55 0 0 1 51 53.55H-1A2.55 2.55 0 0 1 -3.55 51V-1A2.55 2.55 0 0 1 -1 -3.55Z M-1 -2.45H51A1.45 1.45 0 0 1 52.45 -1V51A1.45 1.45 0 0 1 51 52.45H-1A1.45 1.45 0 0 1 -2.45 51V-1A1.45 1.45 0 0 1 -1 -2.45Z"/>
+  <rect class="v1-band" x="0" y="0"         width="50" height="2.816114"/>
+  <rect class="v1-band" x="0" y="4.982355"  width="50" height="4.115859"/>
+  <rect class="v1-band" x="0" y="11.264456" width="50" height="5.415604"/>
+  <rect class="v1-band" x="0" y="18.846301" width="50" height="6.715349"/>
+  <rect id="v1-asphalt" x="0" y="27.727891" width="50" height="8.015093" fill="#666666" opacity="0"/>
+  <g id="v1-word" fill="#666666" opacity="0">
+    <g transform="translate(0 37.909226) scale(0.037202381 0.046502976)">
+      <path d="M0,0 L244,0 L244,51 L92,206 L244,206 L244,260 L0,260 L0,206 L150,54 L0,54 Z"/>
+      <path d="M278,0 L522,0 L522,51 L370,206 L522,206 L522,260 L278,260 L278,206 L428,54 L278,54 Z"/>
+      <path d="M526,0 L599,0 L664,83 L730,0 L803,0 L694,144 L694,260 L634,260 L634,144 Z"/>
+      <path d="M808,0 L1052,0 L1052,51 L900,206 L1052,206 L1052,260 L808,260 L808,206 L958,54 L808,54 Z"/>
+      <path d="M1062,0 L1142,0 L1204.232,80.101 L1268,0 L1344,0 L1243.266,130.342 L1344,260 L1264,260 L1200.975,178.879 L1144,260 L1068,260 L1160.503,126.786 Z"/>
+    </g>
+  </g>
+</svg>
+
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var easeOutCubic = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var easeInOut = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+  function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function mix(a, b, f) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')'; }
+
+  var raf = null, start = 0, render, DURATION;
+
+  /* ---------- 1. változat ---------- */
+  function setupV1() {
+    document.getElementById('v1').classList.remove('hidden');
+    // Naplemente-sor: a logó négy színe + alkonyi lila és éjkék; a sávok ezen futnak végig
+    var seq = ['#70A0B5', '#E3BD68', '#CA884D', '#AC5B43', '#7A4560', '#3F4F78'].map(hex);
+    var bands = [].slice.call(document.querySelectorAll('.v1-band'));
+    var frame = document.getElementById('v1-frame');
+    var asphalt = document.getElementById('v1-asphalt');
+    var word = document.getElementById('v1-word');
+    DURATION = 4.4;
+    render = function (t) {
+      frame.setAttribute('opacity', easeOutCubic(seg(t, 0, .8)));
+      // két teljes kör a színsoron, lassulva, pontosan az eredeti színeken áll meg
+      var off = 12 * easeInOut(seg(t, .2, 3.4));
+      bands.forEach(function (b, i) {
+        var w = easeOutCubic(seg(t, .15 + i * .12, .95 + i * .12));
+        b.setAttribute('width', 50 * w);
+        var p = i + off, k = Math.floor(p), f = p - k;
+        b.setAttribute('fill', mix(seq[k % 6], seq[(k + 1) % 6], f));
+      });
+      asphalt.setAttribute('opacity', easeOutCubic(seg(t, 2.8, 3.6)));
+      word.setAttribute('opacity', easeOutCubic(seg(t, 3.1, 4.2)));
+    };
+  }
+
+  function loop(now) {
+    if (!start) start = now;
+    var t = (now - start) / 1000;
+    render(t);
+    if (t < DURATION) raf = requestAnimationFrame(loop);
+  }
+  function play() {
+    if (raf) cancelAnimationFrame(raf);
+    start = 0;
+    if (reduce) { render(99); return; }
+    raf = requestAnimationFrame(loop);
+  }
+
+  setupV1();
+  render(0);
+  play();
+  document.addEventListener('click', play);   // kattintásra újrajátssza
+})();
+</script>
+</body>
+</html>
