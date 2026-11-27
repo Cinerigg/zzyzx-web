@@ -5,94 +5,292 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZZYZX</title>
 <meta name="description" content="ZZYZX Kft.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0a16">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Crect x='5' y='5' width='22' height='3' fill='%2370A0B5'/%3E%3Crect x='5' y='10' width='22' height='4' fill='%23E3BD68'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23CA884D'/%3E%3Crect x='5' y='23' width='22' height='5' fill='%23AC5B43'/%3E%3C/svg%3E">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  body { display: flex; align-items: center; justify-content: center; cursor: default; }
-  svg { display: block; }
-  #v1 { width: min(62vmin, 520px); height: auto; }
-  .hidden { display: none; }
+  #scene { position: fixed; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); display: block;
+           transition: filter 1.6s cubic-bezier(.2,.7,.2,1); }
+  #scene.focus { filter: blur(2px); }
+  #grain { position: fixed; inset: -50%; width: 200%; height: 200%; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
+           animation: grain .9s steps(6) infinite; }
+  @keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-4%)}
+                     60%{transform:translate(-4%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)} }
+  #fx { position: fixed; inset: 0; pointer-events: none;
+        background: repeating-linear-gradient(to bottom, rgba(0,0,0,var(--scan)) 0 1px, transparent 1px 3px),
+                    radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(0,0,0,.6) 100%); }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  #card { position: relative; width: min(48vmin, 420px); aspect-ratio: 1; opacity: 0; will-change: transform, opacity, filter; }
+  @media (orientation: portrait) { #card { width: min(66vw, 420px); } }
+  #plate { position: absolute; inset: 3.27%; border-radius: 4.47%; }
+  .glass #plate { background: linear-gradient(160deg, rgba(18,14,22,.8), rgba(5,4,8,.9));
+                  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .solid #plate { background: #000; box-shadow: 0 0 40px rgba(227,189,104,.22), 0 0 90px rgba(172,91,67,.2); }
+  #logo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sheen { position: absolute; inset: 3.27%; border-radius: 4.47%; overflow: hidden; pointer-events: none; }
+  #sheen::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 35%; left: -60%;
+                   background: linear-gradient(100deg, transparent, rgba(255,240,215,.16), transparent); transform: skewX(-12deg); }
+  #sheen.go::before { animation: sheen 1.4s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes sheen { to { left: 130%; } }
 </style>
 </head>
 <body>
-
-<!-- 1. változat: emblémás logó, a sávokon végigfutó színek -->
-<svg id="v1" class="hidden" viewBox="-5.55 -5.55 61.1 61.1" role="img" aria-label="ZZYZX">
-  <path id="v1-frame" fill="#666666" fill-rule="evenodd" opacity="0" d="M-1 -3.55H51A2.55 2.55 0 0 1 53.55 -1V51A2.55 2.55 0 0 1 51 53.55H-1A2.55 2.55 0 0 1 -3.55 51V-1A2.55 2.55 0 0 1 -1 -3.55Z M-1 -2.45H51A1.45 1.45 0 0 1 52.45 -1V51A1.45 1.45 0 0 1 51 52.45H-1A1.45 1.45 0 0 1 -2.45 51V-1A1.45 1.45 0 0 1 -1 -2.45Z"/>
-  <rect class="v1-band" x="0" y="0"         width="50" height="2.816114"/>
-  <rect class="v1-band" x="0" y="4.982355"  width="50" height="4.115859"/>
-  <rect class="v1-band" x="0" y="11.264456" width="50" height="5.415604"/>
-  <rect class="v1-band" x="0" y="18.846301" width="50" height="6.715349"/>
-  <rect id="v1-asphalt" x="0" y="27.727891" width="50" height="8.015093" fill="#666666" opacity="0"/>
-  <g id="v1-word" fill="#666666" opacity="0">
-    <g transform="translate(0 37.909226) scale(0.037202381 0.046502976)">
-      <path d="M0,0 L244,0 L244,51 L92,206 L244,206 L244,260 L0,260 L0,206 L150,54 L0,54 Z"/>
-      <path d="M278,0 L522,0 L522,51 L370,206 L522,206 L522,260 L278,260 L278,206 L428,54 L278,54 Z"/>
-      <path d="M526,0 L599,0 L664,83 L730,0 L803,0 L694,144 L694,260 L634,260 L634,144 Z"/>
-      <path d="M808,0 L1052,0 L1052,51 L900,206 L1052,206 L1052,260 L808,260 L808,206 L958,54 L808,54 Z"/>
-      <path d="M1062,0 L1142,0 L1204.232,80.101 L1268,0 L1344,0 L1243.266,130.342 L1344,260 L1264,260 L1200.975,178.879 L1144,260 L1068,260 L1160.503,126.786 Z"/>
-    </g>
-  </g>
-</svg>
-
+<canvas id="scene"></canvas>
+<div id="stage">
+  <div id="card">
+    <div id="plate"></div>
+    <svg id="logo" viewBox="-5.55 -5.55 61.1 61.1" role="img" aria-label="ZZYZX">
+      <defs>
+        <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="0"><stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/></linearGradient>
+        <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="0"><stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/></linearGradient>
+        <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="0"><stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/></linearGradient>
+        <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="0"><stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/></linearGradient>
+      </defs>
+      <path fill="#6b6b6b" fill-rule="evenodd" d="M-1 -3.55H51A2.55 2.55 0 0 1 53.55 -1V51A2.55 2.55 0 0 1 51 53.55H-1A2.55 2.55 0 0 1 -3.55 51V-1A2.55 2.55 0 0 1 -1 -3.55Z M-1 -2.45H51A1.45 1.45 0 0 1 52.45 -1V51A1.45 1.45 0 0 1 51 52.45H-1A1.45 1.45 0 0 1 -2.45 51V-1A1.45 1.45 0 0 1 -1 -2.45Z"/>
+      <rect x="0" y="0"         width="50" height="2.816114" fill="url(#g0)"/>
+      <rect x="0" y="4.982355"  width="50" height="4.115859" fill="url(#g1)"/>
+      <rect x="0" y="11.264456" width="50" height="5.415604" fill="url(#g2)"/>
+      <rect x="0" y="18.846301" width="50" height="6.715349" fill="url(#g3)"/>
+      <rect x="0" y="27.727891" width="50" height="8.015093" fill="#666666"/>
+      <g fill="#666666" transform="translate(0 37.909226) scale(0.037202381 0.046502976)">
+        <path d="M0,0 L244,0 L244,51 L92,206 L244,206 L244,260 L0,260 L0,206 L150,54 L0,54 Z"/>
+        <path d="M278,0 L522,0 L522,51 L370,206 L522,206 L522,260 L278,260 L278,206 L428,54 L278,54 Z"/>
+        <path d="M526,0 L599,0 L664,83 L730,0 L803,0 L694,144 L694,260 L634,260 L634,144 Z"/>
+        <path d="M808,0 L1052,0 L1052,51 L900,206 L1052,206 L1052,260 L808,260 L808,206 L958,54 L808,54 Z"/>
+        <path d="M1062,0 L1142,0 L1204.232,80.101 L1268,0 L1344,0 L1243.266,130.342 L1344,260 L1264,260 L1200.975,178.879 L1144,260 L1068,260 L1160.503,126.786 Z"/>
+      </g>
+    </svg>
+    <div id="sheen"></div>
+  </div>
+</div>
+<canvas id="grain"></canvas>
+<div id="fx"></div>
 
 <script>
 (function () {
+  var MODE = 'B';   // Zzyzx Road jelenet, retró színfutással
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+  var sunCv = document.createElement('canvas'), sctx = sunCv.getContext('2d');
+  var card = document.getElementById('card'), sheen = document.getElementById('sheen');
+  var stops = [0, 1, 2, 3].map(function (i) { return [].slice.call(document.querySelectorAll('#g' + i + ' stop')); });
+  document.body.className = MODE === 'A' ? 'glass' : 'solid';
+  document.getElementById('fx').style.setProperty('--scan', MODE === 'A' ? '.07' : '.16');
 
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var easeOutExpo = function (x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
   var easeOutCubic = function (x) { return 1 - Math.pow(1 - x, 3); };
   var easeInOut = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-
+  var easeOutBack = function (x) { var c1 = 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
   function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
-  function mix(a, b, f) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')'; }
-
-  var raf = null, start = 0, render, DURATION;
-
-  /* ---------- 1. változat ---------- */
-  function setupV1() {
-    document.getElementById('v1').classList.remove('hidden');
-    // Naplemente-sor: a logó négy színe + alkonyi lila és éjkék; a sávok ezen futnak végig
-    var seq = ['#70A0B5', '#E3BD68', '#CA884D', '#AC5B43', '#7A4560', '#3F4F78'].map(hex);
-    var bands = [].slice.call(document.querySelectorAll('.v1-band'));
-    var frame = document.getElementById('v1-frame');
-    var asphalt = document.getElementById('v1-asphalt');
-    var word = document.getElementById('v1-word');
-    DURATION = 4.4;
-    render = function (t) {
-      frame.setAttribute('opacity', easeOutCubic(seg(t, 0, .8)));
-      // két teljes kör a színsoron, lassulva, pontosan az eredeti színeken áll meg
-      var off = 12 * easeInOut(seg(t, .2, 3.4));
-      bands.forEach(function (b, i) {
-        var w = easeOutCubic(seg(t, .15 + i * .12, .95 + i * .12));
-        b.setAttribute('width', 50 * w);
-        var p = i + off, k = Math.floor(p), f = p - k;
-        b.setAttribute('fill', mix(seq[k % 6], seq[(k + 1) % 6], f));
-      });
-      asphalt.setAttribute('opacity', easeOutCubic(seg(t, 2.8, 3.6)));
-      word.setAttribute('opacity', easeOutCubic(seg(t, 3.1, 4.2)));
-    };
+  var seq = ['#70A0B5', '#E3BD68', '#CA884D', '#AC5B43', '#7A4560', '#3F4F78'].map(hex);
+  function seqColor(q) {
+    q = ((q % 6) + 6) % 6; var k = Math.floor(q), f = q - k, a = seq[k], b = seq[(k + 1) % 6];
+    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')';
   }
 
-  function loop(now) {
-    if (!start) start = now;
-    var t = (now - start) / 1000;
-    render(t);
-    if (t < DURATION) raf = requestAnimationFrame(loop);
+  /* filmszemcse */
+  (function () {
+    var g = document.getElementById('grain'), n = 160; g.width = n; g.height = n;
+    var gx = g.getContext('2d'), d = gx.createImageData(n, n);
+    for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    gx.putImageData(d, 0, 0); g.style.background = 'url(' + g.toDataURL() + ')'; g.width = g.height = 1;
+  })();
+
+  var W, H, DPR, HZ, U, stars = [];
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight; U = Math.min(W, H) / 800;
+    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    HZ = H * (MODE === 'A' ? 0.64 : 0.60);
+    var r = 11, rnd = function () { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    stars = []; for (var i = 0; i < 90; i++) stars.push([rnd() * W, rnd() * HZ * 0.55, rnd() * 1.2 + .3, rnd() * 6.28]);
   }
-  function play() {
-    if (raf) cancelAnimationFrame(raf);
-    start = 0;
-    if (reduce) { render(99); return; }
-    raf = requestAnimationFrame(loop);
+  window.addEventListener('resize', resize); resize();
+  var mx = 0, my = 0, tx = 0, ty = 0;
+  window.addEventListener('pointermove', function (e) { tx = e.clientX / window.innerWidth - .5; ty = e.clientY / window.innerHeight - .5; });
+
+  function sky() {
+    var g = ctx.createLinearGradient(0, 0, 0, HZ);
+    g.addColorStop(0, '#0b0a16'); g.addColorStop(.38, '#2a1d45'); g.addColorStop(.66, '#6d3d5e');
+    g.addColorStop(.86, '#c27657'); g.addColorStop(1, '#e9b871');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  function starsDraw(t, a) {
+    stars.forEach(function (s) { ctx.globalAlpha = a * (.3 + .3 * Math.sin(t * 1.2 + s[3])); ctx.fillStyle = '#f3e6d0'; ctx.fillRect(s[0], s[1], s[2], s[2]); });
+    ctx.globalAlpha = a;
+  }
+  // retró csíkos nap, puha izzással
+  function sun(cx, cy, R, t, slits) {
+    var glow = ctx.createRadialGradient(cx, cy, R * .6, cx, cy, R * 3.2);
+    glow.addColorStop(0, 'rgba(240,180,110,.45)'); glow.addColorStop(1, 'rgba(240,180,110,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, HZ);
+    var S = Math.ceil(R * 2 + 4);
+    sunCv.width = S * DPR; sunCv.height = S * DPR; sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var g = sctx.createLinearGradient(0, 2, 0, S - 2);
+    g.addColorStop(0, '#FBE3A0'); g.addColorStop(.45, '#EFC173'); g.addColorStop(.78, '#D88B57'); g.addColorStop(1, '#B4604A');
+    sctx.fillStyle = g; sctx.beginPath(); sctx.arc(S / 2, S / 2, R, 0, 6.2832); sctx.fill();
+    sctx.globalCompositeOperation = 'destination-out';
+    var drift = (t * 0.12) % 1;
+    for (var k = 0; k < slits; k++) {
+      var f = (k + drift) / slits, y = S / 2 + f * R, h = .8 + f * R * .075;
+      sctx.fillRect(0, y, S, h);
+    }
+    sctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(sunCv, cx - S / 2, cy - S / 2, S, S);
   }
 
-  setupV1();
-  render(0);
-  play();
-  document.addEventListener('click', play);   // kattintásra újrajátssza
+  /* ---------- A: Retró nap a dűnék fölött ---------- */
+  var dunes = [
+    [0.67, [15, 6, 3], [1.3, 3.1, 7.7], 2, 6,  '#a8665a', '#7b4349', 0],
+    [0.72, [21, 8, 4], [1.0, 2.6, 6.1], 4, 12, '#6e3a48', '#462638', 0],
+    [0.80, [29, 11, 5],[0.8, 2.2, 5.3], 7, 22, '#331b2c', '#20111d', 1],
+    [0.91, [36, 13, 6],[0.6, 1.7, 4.4], 11, 36, '#140a13', '#090509', 1]
+  ];
+  function duneY(d, li, x, t) {
+    var X = (x + t * d[3] * U - mx * d[4]) / W * 6.2832, y = H * d[0] - my * d[4] * .4;
+    for (var k = 0; k < 3; k++) y -= d[1][k] * U * Math.sin(X * d[2][k] + li * 1.7 + k);
+    return y;
+  }
+  function sceneA(t) {
+    sky(); starsDraw(t, 1);
+    var R = Math.min(W, H) * 0.30, rise = easeOutCubic(seg(t, 0, 3.5));
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HZ + 40 * U); ctx.clip();
+    sun(W / 2 - mx * 10, HZ + R * (0.35 - 0.3 * rise) - my * 6, R, t, 8);
+    ctx.restore();
+    dunes.forEach(function (d, li) {
+      ctx.beginPath(); ctx.moveTo(-20, H + 20);
+      for (var x = -20; x <= W + 20; x += 8) ctx.lineTo(x, duneY(d, li, x, t));
+      ctx.lineTo(W + 20, H + 20); ctx.closePath();
+      var g = ctx.createLinearGradient(0, H * d[0] - 60 * U, 0, H); g.addColorStop(0, d[5]); g.addColorStop(1, d[6]);
+      ctx.fillStyle = g; ctx.fill();
+      if (li < 2) { ctx.strokeStyle = 'rgba(255,214,150,' + (li ? .10 : .2) + ')'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      // retró-futurista szintvonalak a közeli dűnéken
+      if (d[7]) {
+        ctx.save(); ctx.clip();
+        ctx.strokeStyle = 'rgba(227,150,90,.16)'; ctx.lineWidth = 1;
+        var gap = 14 * U * (li === 3 ? 1.6 : 1), phase = (t * 10 * U * (li - 1)) % gap;
+        for (var k = 1; k < 14; k++) {
+          ctx.globalAlpha = Math.max(0, .9 - k * .06);
+          ctx.beginPath();
+          for (var x2 = -20; x2 <= W + 20; x2 += 10) {
+            var y2 = duneY(d, li, x2, t) + k * gap * (1 + k * .12) + phase;
+            x2 === -20 ? ctx.moveTo(x2, y2) : ctx.lineTo(x2, y2);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      var hz = ctx.createLinearGradient(0, H * d[0] - 40 * U, 0, H * d[0] + 30 * U);
+      hz.addColorStop(0, 'rgba(236,194,122,0)'); hz.addColorStop(.6, 'rgba(236,194,122,' + (.1 - li * .022).toFixed(3) + ')'); hz.addColorStop(1, 'rgba(236,194,122,0)');
+      ctx.fillStyle = hz; ctx.fillRect(0, H * d[0] - 40 * U, W, 70 * U);
+    });
+  }
+
+  /* ---------- B: Zzyzx Road ---------- */
+  var roadPos = 0, lastT = 0;
+  function sceneB(t, speed) {
+    sky(); starsDraw(t, 1);
+    var R = Math.min(W, H) * 0.27;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HZ); ctx.clip();
+    sun(W / 2 - mx * 8, HZ + R * 0.18 - my * 5, R, t, 9);
+    // mesák
+    ctx.fillStyle = '#21102a';
+    [[-0.03, 0.22, 0.12, 0.10], [0.15, 0.31, 0.07, 0.09], [0.70, 0.86, 0.09, 0.1], [0.82, 1.05, 0.15, 0.1]].forEach(function (m) {
+      var x0 = m[0] * W - mx * 14, x1 = m[1] * W - mx * 14, top = HZ - m[2] * Math.min(H, W * .8), sl = (x1 - x0) * m[3];
+      ctx.beginPath(); ctx.moveTo(x0, HZ); ctx.lineTo(x0 + sl, top); ctx.lineTo(x1 - sl, top); ctx.lineTo(x1, HZ); ctx.fill();
+    });
+    ctx.restore();
+    // sivatagi talaj
+    var gr = ctx.createLinearGradient(0, HZ, 0, H);
+    gr.addColorStop(0, '#8a4d4c'); gr.addColorStop(.3, '#4a2733'); gr.addColorStop(1, '#120a10');
+    ctx.fillStyle = gr; ctx.fillRect(0, HZ, W, H - HZ);
+    // az út: a horizont közepéből felénk szélesedik
+    var vx = W / 2 - mx * 20, depth = H - HZ, half = W * 0.38;
+    var rg = ctx.createLinearGradient(0, HZ, 0, H); rg.addColorStop(0, '#3a2430'); rg.addColorStop(1, '#0c080d');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.moveTo(vx - 2, HZ); ctx.lineTo(vx + 2, HZ); ctx.lineTo(W / 2 + half, H); ctx.lineTo(W / 2 - half, H); ctx.fill();
+    // útszél-vonalak
+    ctx.strokeStyle = 'rgba(240,210,170,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(vx - 1, HZ); ctx.lineTo(W / 2 - half * .93, H); ctx.moveTo(vx + 1, HZ); ctx.lineTo(W / 2 + half * .93, H); ctx.stroke();
+    // felezővonal: szaggatott, a sebességgel arányosan fut felénk
+    roadPos += speed * (t - lastT); lastT = t;
+    ctx.fillStyle = '#E3BD68'; ctx.shadowColor = 'rgba(227,189,104,.8)'; ctx.shadowBlur = 6;
+    var N = 10;
+    for (var j = 0; j < N; j++) {
+      var z0 = (j + (roadPos % 1)) / N, z1 = z0 + 0.45 / N;
+      if (z1 > 1) z1 = 1;
+      var y0 = HZ + depth * Math.pow(z0, 2.4), y1 = HZ + depth * Math.pow(z1, 2.4);
+      var w0 = 1 + 9 * U * Math.pow(z0, 2.4), w1 = 1 + 9 * U * Math.pow(z1, 2.4);
+      var cx0 = vx + (W / 2 - vx) * Math.pow(z0, 2.4), cx1 = vx + (W / 2 - vx) * Math.pow(z1, 2.4);
+      ctx.beginPath(); ctx.moveTo(cx0 - w0 / 2, y0); ctx.lineTo(cx0 + w0 / 2, y0); ctx.lineTo(cx1 + w1 / 2, y1); ctx.lineTo(cx1 - w1 / 2, y1); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    // izzó horizontvonal és pára
+    var hl = ctx.createLinearGradient(0, 0, W, 0);
+    hl.addColorStop(0, 'rgba(233,184,113,0)'); hl.addColorStop(.5, 'rgba(251,227,160,.8)'); hl.addColorStop(1, 'rgba(233,184,113,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, HZ - 1, W, 2);
+    var haze = ctx.createLinearGradient(0, HZ - H * .06, 0, HZ + H * .05);
+    haze.addColorStop(0, 'rgba(233,184,113,0)'); haze.addColorStop(.6, 'rgba(233,184,113,.16)'); haze.addColorStop(1, 'rgba(233,184,113,0)');
+    ctx.fillStyle = haze; ctx.fillRect(0, HZ - H * .06, W, H * .11);
+  }
+
+  var landed = false, sheened = false;
+  function drawLogo(t) {
+    var p, s, dy, blur;
+    if (MODE === 'A') {
+      // a horizontról érkezik, életlenből élesre áll, puhán fékez
+      p = seg(t, 1.0, 3.2);
+      var e = easeOutExpo(p);
+      s = 0.04 + 0.96 * e; dy = (HZ - H / 2) * (1 - e); blur = 14 * (1 - easeOutCubic(p));
+    } else {
+      // végigjön az úton felénk, középen kicsit túllendül, és megáll
+      p = seg(t, 1.0, 3.0);
+      s = 0.03 + 0.97 * easeOutBack(p); dy = (HZ - H / 2) * (1 - easeOutCubic(p)); blur = 6 * (1 - easeOutCubic(p));
+    }
+    card.style.opacity = easeOutCubic(seg(t, 1.0, 1.6));
+    card.style.filter = blur > .05 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+    if (MODE === 'B' && p < 1) {   // érkezéskor enyhe VHS-színcsúszás
+      var a = (1 - easeOutCubic(p)) * 6;
+      card.style.filter += ' drop-shadow(' + a.toFixed(1) + 'px 0 0 rgba(255,60,90,.55)) drop-shadow(' + (-a).toFixed(1) + 'px 0 0 rgba(60,180,255,.5))';
+    }
+    card.style.transform = 'translate(' + (mx * -8).toFixed(1) + 'px,' + (dy + my * -5).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    if (MODE === 'A' && !landed && t > 2.4) { landed = true; cv.classList.add('focus'); }
+    var c = seg(t, 3.2, 6.4), off = 12 * easeInOut(c);
+    // sávonként tiszta színek futnak végig (retró színfutás)
+    var spread = 0;
+    stops.forEach(function (st, i) { st.forEach(function (el, j) { el.setAttribute('stop-color', seqColor(i + off + (j / 3) * spread)); }); });
+    if (!sheened && t > 6.3) { sheened = true; sheen.classList.add('go'); }
+  }
+
+  var start = 0;
+  function roadSpeed(t) {                // érkezéskor száguld, aztán lassú cirkálásra vált
+    return 0.35 + 2.6 * (1 - easeOutCubic(seg(t, 1.0, 3.4))) * easeOutCubic(seg(t, 0, 1.0));
+  }
+  function render(t) {
+    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = easeOutCubic(seg(t, 0, 1.6));
+    if (MODE === 'A') sceneA(t); else sceneB(t, roadSpeed(t));
+    ctx.restore();
+    drawLogo(t);
+  }
+  function frame(now) {
+    if (!start) { start = now; lastT = 0; }
+    render((now - start) / 1000);
+    requestAnimationFrame(frame);
+  }
+  if (reduce) {
+    render(99); if (MODE === 'A') cv.classList.add('focus');
+    window.addEventListener('resize', function () { render(99); });
+  } else {
+    requestAnimationFrame(frame);
+    document.addEventListener('click', function () {
+      start = 0; landed = sheened = false; cv.classList.remove('focus');
+      sheen.classList.remove('go'); void sheen.offsetWidth;
+    });
+  }
 })();
 </script>
 </body>
